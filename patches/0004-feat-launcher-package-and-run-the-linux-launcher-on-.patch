@@ -1,4 +1,4 @@
-From f098611648cc59d6bd6f8b5ffc1897aa838fe18d Mon Sep 17 00:00:00 2001
+From d5945478cae517d05370c5c103fa3640eb699a74 Mon Sep 17 00:00:00 2001
 From: Ken5998 <46025606+Ken5998@users.noreply.github.com>
 Date: Tue, 13 Oct 2026 15:10:34 +0000
 Subject: [PATCH 4/8] feat(launcher): package and run the linux launcher on
@@ -187,7 +187,7 @@ index 0a4e8fe..ec43e69 100644
      return 0
  
 diff --git a/tools/tests/test_release_contract.py b/tools/tests/test_release_contract.py
-index d9bd540..e7ab2f9 100644
+index 5ef005a..132fa2c 100644
 --- a/tools/tests/test_release_contract.py
 +++ b/tools/tests/test_release_contract.py
 @@ -123,6 +123,10 @@ if ((Get-PinyonVisualStudioRoot) -ne 'compatible-vs2022') { throw 'Supported too
