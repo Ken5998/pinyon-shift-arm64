@@ -1,4 +1,4 @@
-From 462c1e28e5e00b483a69b1d6c3c91ab8fc06d947 Mon Sep 17 00:00:00 2001
+From 483c9d61d59bcdc5f2d4c8b6bbba2a988007e584 Mon Sep 17 00:00:00 2001
 From: Ken5998 <46025606+Ken5998@users.noreply.github.com>
 Date: Tue, 13 Oct 2026 13:18:51 +0000
 Subject: [PATCH 1/8] feat(linux): build natively on arm64 linux handhelds
@@ -15,21 +15,21 @@ Tests: cross-built ShiftGlue and the host tests for aarch64-linux-gnu
 with LLVM 20.1.8; 11 of 11 host tests pass under qemu-aarch64
 ---
  .gitignore                         |  1 +
- CMakePresets.json                  | 55 +++++++++++++++++
+ CMakePresets.json                  | 14 ++++-
  cmake/toolchains/linux-arm64.cmake | 51 ++++++++++++++++
  config/release-toolchain.json      | 35 +++++++++++
  docs/LINUX.md                      |  1 +
  docs/LINUX_ARM64.md                | 96 ++++++++++++++++++++++++++++++
  tools/pinyon_setup.py              | 73 ++++++++++++++++++++++-
- 7 files changed, 310 insertions(+), 2 deletions(-)
+ 7 files changed, 268 insertions(+), 3 deletions(-)
  create mode 100644 cmake/toolchains/linux-arm64.cmake
  create mode 100644 docs/LINUX_ARM64.md
 
 diff --git a/.gitignore b/.gitignore
-index 7469a5b..d614f41 100644
+index cd645d4..a510ffb 100644
 --- a/.gitignore
 +++ b/.gitignore
-@@ -65,6 +65,7 @@ private/
+@@ -67,6 +67,7 @@ private/
  !/docs/UPSCALING_BACKLOG.md
  !/docs/ANDROID.md
  !/docs/LINUX.md
@@ -38,32 +38,22 @@ index 7469a5b..d614f41 100644
  !/docs/android/
  !/docs/android/*.json
 diff --git a/CMakePresets.json b/CMakePresets.json
-index afe77b8..1c63cc6 100644
+index a591c4d..c2acf73 100644
 --- a/CMakePresets.json
 +++ b/CMakePresets.json
-@@ -155,6 +155,49 @@
-         "PINYON_SHIFT_GENERATED_DIR": "${sourceDir}/.local/generated-v4/default"
+@@ -160,7 +160,7 @@
+       "hidden": true,
+       "generator": "Ninja",
+       "binaryDir": "${sourceDir}/out/build/${presetName}",
+-      "toolchainFile": "${sourceDir}/cmake/toolchains/linux-aarch64-steamrt4.cmake",
++      "toolchainFile": "${sourceDir}/cmake/toolchains/linux-arm64.cmake",
+       "cacheVariables": {
+         "PINYON_SHIFT_CPU_BASELINE": "armv8-a",
+         "REXSDK_DIR": "${sourceDir}/thirdparty/shiftglue-sdk",
+@@ -174,6 +174,14 @@
+         "rhs": "Linux"
        }
      },
-+    {
-+      "name": "linux-arm64-base",
-+      "hidden": true,
-+      "generator": "Ninja",
-+      "binaryDir": "${sourceDir}/out/build/${presetName}",
-+      "toolchainFile": "${sourceDir}/cmake/toolchains/linux-arm64.cmake",
-+      "cacheVariables": {
-+        "PINYON_SHIFT_CPU_BASELINE": "armv8-a",
-+        "REXSDK_DIR": "${sourceDir}/thirdparty/shiftglue-sdk",
-+        "REXGLUE_USE_VULKAN": "ON",
-+        "PINYON_SHIFT_GENERATED_ROOT": "${sourceDir}/.local/generated",
-+        "PINYON_SHIFT_GENERATED_DIR": "${sourceDir}/.local/generated/default"
-+      },
-+      "condition": {
-+        "type": "equals",
-+        "lhs": "${hostSystemName}",
-+        "rhs": "Linux"
-+      }
-+    },
 +    {
 +      "name": "linux-arm64-debug",
 +      "displayName": "Linux ARM64 Debug",
@@ -72,26 +62,10 @@ index afe77b8..1c63cc6 100644
 +        "CMAKE_BUILD_TYPE": "Debug"
 +      }
 +    },
-+    {
-+      "name": "linux-arm64-relwithdebinfo",
-+      "displayName": "Linux ARM64 RelWithDebInfo",
-+      "inherits": "linux-arm64-base",
-+      "cacheVariables": {
-+        "CMAKE_BUILD_TYPE": "RelWithDebInfo"
-+      }
-+    },
-+    {
-+      "name": "linux-arm64-release",
-+      "displayName": "Linux ARM64 Release",
-+      "inherits": "linux-arm64-base",
-+      "cacheVariables": {
-+        "CMAKE_BUILD_TYPE": "Release"
-+      }
-+    },
      {
-       "name": "macos-base",
-       "hidden": true,
-@@ -361,6 +404,18 @@
+       "name": "linux-arm64-release",
+       "displayName": "Linux ARM64 Release",
+@@ -408,6 +416,10 @@
        "name": "linux-amd64-v4",
        "configurePreset": "linux-amd64-v4"
      },
@@ -99,17 +73,9 @@ index afe77b8..1c63cc6 100644
 +      "name": "linux-arm64-debug",
 +      "configurePreset": "linux-arm64-debug"
 +    },
-+    {
-+      "name": "linux-arm64-relwithdebinfo",
-+      "configurePreset": "linux-arm64-relwithdebinfo"
-+    },
-+    {
-+      "name": "linux-arm64-release",
-+      "configurePreset": "linux-arm64-release"
-+    },
      {
-       "name": "macos-arm64-debug",
-       "configurePreset": "macos-arm64-debug"
+       "name": "linux-arm64-release",
+       "configurePreset": "linux-arm64-release"
 diff --git a/cmake/toolchains/linux-arm64.cmake b/cmake/toolchains/linux-arm64.cmake
 new file mode 100644
 index 0000000..0ba841e
@@ -168,10 +134,10 @@ index 0000000..0ba841e
 +set(CMAKE_SHARED_LINKER_FLAGS_INIT "${_pinyon_link}")
 +set(CMAKE_MODULE_LINKER_FLAGS_INIT "${_pinyon_link}")
 diff --git a/config/release-toolchain.json b/config/release-toolchain.json
-index 076dc23..3763924 100644
+index 06d8b64..dbace28 100644
 --- a/config/release-toolchain.json
 +++ b/config/release-toolchain.json
-@@ -126,6 +126,41 @@
+@@ -129,6 +129,41 @@
          "executable": "bin/python3"
        }
      },
@@ -328,7 +294,7 @@ index 0000000..ca9cc73
 +- Launching from Steam's Gaming Mode on ArmadaOS, where Steam itself runs
 +  under FEX, has not been verified.
 diff --git a/tools/pinyon_setup.py b/tools/pinyon_setup.py
-index c97f492..1c6f396 100644
+index db304e8..9e22aae 100644
 --- a/tools/pinyon_setup.py
 +++ b/tools/pinyon_setup.py
 @@ -89,13 +89,15 @@ def host_platform() -> str:
@@ -348,7 +314,7 @@ index c97f492..1c6f396 100644
  
  
  MACOS_PLATFORMS = ("macos-arm64", "macos-x86_64")
-@@ -383,6 +385,8 @@ def provision(progress: Progress, config: dict, name: str) -> dict:
+@@ -440,6 +442,8 @@ def provision(progress: Progress, config: dict, name: str) -> dict:
          found[key] = install / item["executable"] if item.get("executable") else install
      if name == "linux-x86_64":
          prepare_linux_toolchain(tools)
@@ -357,7 +323,7 @@ index c97f492..1c6f396 100644
      if name in MACOS_PLATFORMS:
          require_xcode_tools()
      progress("tools", 100, "Toolchain ready")
-@@ -447,6 +451,61 @@ def prepare_host_wrappers(folder: Path, tools: dict) -> None:
+@@ -504,6 +508,61 @@ def prepare_host_wrappers(folder: Path, tools: dict) -> None:
          wrapper.chmod(0o755)
  
  
@@ -419,7 +385,7 @@ index c97f492..1c6f396 100644
  def require_xcode_tools() -> None:
      probe = subprocess.run(["xcode-select", "-p"], capture_output=True, text=True)
      if probe.returncode or not shutil.which("clang++"):
-@@ -859,6 +918,8 @@ def sdk_revision(sdk: Path) -> str:
+@@ -951,6 +1010,8 @@ def sdk_revision(sdk: Path) -> str:
  PRESETS = {
      "linux-x86_64": {"sdk": "linux-amd64", "game": "linux-amd64",
                       "generator": "out/linux-amd64/Release/rexglue"},
@@ -428,7 +394,7 @@ index c97f492..1c6f396 100644
      "macos-arm64": {"sdk": "mac-arm64", "game": "macos-arm64",
                      "generator": "out/mac-arm64/Release/rexglue"},
      "macos-x86_64": {"sdk": "mac-amd64", "game": "macos-amd64",
-@@ -899,7 +960,8 @@ def build_environment(tools: dict) -> dict:
+@@ -991,7 +1052,8 @@ def build_environment(tools: dict) -> dict:
      paths = [str(Path(tools[key]).parent) for key in ("cmake", "ninja") if key in tools]
      environment["PATH"] = os.pathsep.join(paths + [environment.get("PATH", "")])
      environment["SOURCE_DATE_EPOCH"] = SOURCE_DATE_EPOCH
@@ -438,7 +404,7 @@ index c97f492..1c6f396 100644
      return environment
  
  
-@@ -922,6 +984,8 @@ def cpu_baseline(name: str, cpuinfo: Path = Path("/proc/cpuinfo")) -> str:
+@@ -1014,6 +1076,8 @@ def cpu_baseline(name: str, cpuinfo: Path = Path("/proc/cpuinfo")) -> str:
      a CPU without its baseline. An Intel Mac reports its features through
      sysctl; under Rosetta, whose instruction set depends on the macOS
      version, the build keeps SSE4.1."""
@@ -447,7 +413,7 @@ index c97f492..1c6f396 100644
      if name not in ("linux-x86_64", "macos-x86_64"):
          return "native"
      chosen = os.environ.get("PINYON_SHIFT_CPU_BASELINE", "").strip()
-@@ -1050,6 +1114,11 @@ def toolchain_arguments(name: str) -> list[str]:
+@@ -1175,6 +1239,11 @@ def toolchain_arguments(name: str) -> list[str]:
                  f"-DCMAKE_CXX_COMPILER={llvm / 'clang++'}"]
      if name == "macos-arm64":
          return ["-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"]
